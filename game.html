@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vocab Pop! — English Game</title>
+  <style>
+    :root{
+      --bg1:#7cc6ff;--bg2:#ffe29a;--glass:rgba(255,255,255,.25);--glass-strong:rgba(255,255,255,.55);
+      --text:#0f172a;--muted:#475569;--accent:#6c5ce7;--accent-2:#22c55e;--danger:#ef4444;--gold:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+    .app{ position:relative; width:min(1100px,100%); height:min(700px, 100%); padding:16px; }
+    .board{
+      position:relative; width:100%; height:100%; border-radius:28px;
+      background: radial-gradient(1200px 800px at 10% -10%, rgba(255,255,255,.4), transparent),
+                  radial-gradient(1000px 600px at 110% 110%, rgba(255,255,255,.35), transparent),
+                  linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.15));
+      box-shadow: 0 20px 60px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.4);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .hud{ position:absolute; inset:16px 16px auto 16px; display:flex; gap:12px; align-items:center; justify-content:space-between; z-index:10; }
+    .pill{ display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px; background:var(--glass); border:1px solid rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); font-weight:700; }
+    .pill .icon{ font-size:18px }
+    .score{ min-width:130px; justify-content:center; }
+    .timer-wrap{ flex:1; padding:8px; border-radius:999px; background:var(--glass); border:1px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+    .timer-bar{ height:10px; border-radius:999px; background:linear-gradient(90deg, var(--accent), var(--gold)); width:100%; transition:width .2s linear }
+    .lives{ min-width:140px; justify-content:center; }
+
+    .prompt{ position:absolute; left:50%; transform:translateX(-50%); top:72px; width:min(760px, 92%); padding:16px 18px; border-radius:18px; text-align:center; background:var(--glass-strong); border:1px solid rgba(255,255,255,.7); box-shadow: 0 10px 30px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.8); font-weight:700 }
+    .prompt small{ display:block; font-weight:600; color:var(--muted); letter-spacing:.02em }
+
+    .ocean{ position:absolute; inset:0; overflow:hidden; }
+
+    .bubble{ position:absolute; padding:14px 16px; min-width:64px; text-align:center; border-radius:999px; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.8), rgba(255,255,255,.25)); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 10px 25px rgba(0,0,0,.12); cursor:pointer; user-select:none; font-weight:800; color:#0b1020; transform: translate(-50%, -50%) scale(1); transition: transform .15s ease, opacity .2s ease }
+    .bubble:hover{ transform: translate(-50%, -50%) scale(1.06) }
+    .bubble.correct{ outline:3px solid var(--accent-2) }
+    .bubble.wrong{ outline:3px solid var(--danger) }
+    .pop{ animation: pop .35s ease forwards }
+    @keyframes pop{ 0%{ transform: translate(-50%, -50%) scale(1) } 100%{ transform: translate(-50%, -50%) scale(1.35); opacity:0 } }
+
+    .start, .gameover{ position:absolute; inset:0; display:grid; place-items:center; padding:24px; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25)); z-index:20 }
+    .card{ width:min(680px, 96%); background:rgba(255,255,255,.65); border:1px solid rgba(255,255,255,.8); border-radius:28px; padding:28px; box-shadow: 0 24px 80px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.9); text-align:center }
+    .title{ font-size: clamp(28px, 5vw, 44px); margin:0 0 10px; line-height:1.05 }
+    .subtitle{ margin:0 0 18px; color:var(--muted); font-weight:600 }
+    .btns{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px }
+    .btn{
+      appearance:none; border:0; border-radius:999px; padding:12px 18px; font-weight:800; cursor:pointer;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6); color:white; box-shadow: 0 12px 24px rgba(108,92,231,.35);
+      transition: transform .1s ease, box-shadow .2s ease, filter .2s ease
+    }
+    .btn:hover{ transform: translateY(-1px); filter:brightness(1.05) }
+    .btn.alt{ background: linear-gradient(135deg, #22c55e, #10b981); box-shadow: 0 12px 24px rgba(16,185,129,.35) }
+
+    /* confetti */
+    canvas#fx{ position:absolute; inset:0; pointer-events:none }
+
+    /* mobile tweaks */
+    @media (max-width: 540px){
+      .hud{ inset:12px }
+      .prompt{ top:66px; font-size:14px }
+      .bubble{ font-size:14px; padding:12px 14px }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="board">
+      <div class="hud">
+        <div class="pill score"><span class="icon">⭐</span> <span id="score">0</span></div>
+        <div class="timer-wrap"><div id="timer" class="timer-bar"></div></div>
+        <div class="pill lives"><span class="icon">❤️</span> <span id="lives">10</span></div>
+      </div>
+
+      <div id="prompt" class="prompt">
+        <small>Definition</small>
+        <div id="definition">Click Play to begin!</div>
+      </div>
+
+      <div id="ocean" class="ocean"></div>
+      <canvas id="fx"></canvas>
+
+      <!-- Overlays -->
+      <div id="start" class="start">
+        <div class="card">
+          <h1 class="title">Vocab Pop! 🎈</h1>
+          <p class="subtitle">Tap the bubble with the word that matches the <b>definition</b>. Be quick before bubbles float away!</p>
+          <ul style="text-align:left; line-height:1.7; margin:0 auto; max-width:520px">
+            <li>✔️ 7 lives. Wrong pick or time-out costs a life.</li>
+            <li>✔️ Streak bonus every 5 in a row.</li>
+            <li>✔️ Rounds get a bit faster. Good luck!</li>
+          </ul>
+          <div class="btns">
+            <button id="play" class="btn">Play</button>
+            <button id="how" class="btn alt">How to Play</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameover" class="gameover" style="display:none">
+        <div class="card">
+          <h2 class="title">Game Over</h2>
+          <p class="subtitle">Final score: <b id="finalScore">0</b> · Best: <b id="bestScore">0</b></p>
+          <div id="summary" style="margin:10px 0 4px; color:var(--muted)"></div>
+          <div class="btns"><button id="again" class="btn">Play Again</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // --- Vocabulary bank (definition → word)
+  const BANK = [
+    {word:'brave', def:'showing no fear of dangerous things'},
+    {word:'ancient', def:'very old; from a long time ago'},
+    {word:'fragile', def:'easily broken or damaged'},
+    {word:'rapid', def:'very fast'},
+    {word:'glimpse', def:'a brief or quick look'},
+    {word:'assist', def:'to help'},
+    {word:'begin', def:'to start'},
+    {word:'curious', def:'eager to know or learn something'},
+    {word:'empty', def:'containing nothing'},
+    {word:'vanish', def:'to disappear suddenly'},
+    {word:'noisy', def:'making a lot of sound'},
+    {word:'polite', def:'having good manners'},
+    {word:'damp', def:'slightly wet'},
+    {word:'scarce', def:'hard to find; in short supply'},
+    {word:'complain', def:'to say you are unhappy about something'},
+    {word:'predict', def:'to say what will happen in the future'},
+    {word:'eager', def:'very excited and interested'},
+    {word:'reject', def:'to refuse to accept'},
+    {word:'expand', def:'to become larger or make larger'},
+    {word:'reduce', def:'to make smaller or less'},
+    {word:'tiny', def:'very small'},
+    {word:'massive', def:'very large and heavy'},
+    {word:'permanent', def:'lasting forever or for a long time'},
+    {word:'temporary', def:'lasting for only a short time'},
+    {word:'assist', def:'to help'},
+    {word:'purchase', def:'to buy'},
+    {word:'observe', def:'to watch carefully'},
+    {word:'construct', def:'to build'},
+    {word:'select', def:'to choose'},
+    {word:'repair', def:'to fix'},
+    {word:'generous', def:'willing to give or share'},
+    {word:'flexible', def:'able to bend or change easily'},
+    {word:'mend', def:'to repair something broken'},
+    {word:'rare', def:'not common'},
+    {word:'swift', def:'moving or capable of moving quickly'},
+    {word:'sturdy', def:'strong and not easily broken'},
+    {word:'vacant', def:'empty; not occupied'},
+    {word:'sincere', def:'honest in feelings or actions'},
+    {word:'timid', def:'shy; lacking courage'},
+    {word:'vivid', def:'very clear, bright, or detailed'},
+    {word:'harmonious', def:'pleasantly combined; in agreement'},
+    {word:'drowsy', def:'sleepy'},
+    {word:'reluctant', def:'not wanting to do something'},
+    {word:'awkward', def:'clumsy or uncomfortable'},
+    {word:'apparent', def:'clearly visible or understood'},
+    {word:'thrilled', def:'very excited and happy'},
+    {word:'soaked', def:'completely wet'},
+    {word:'glorious', def:'having great beauty or splendor'},
+    {word:'justify', def:'to give a good reason for something'},
+    {word:'assist', def:'to help'},
+    {word:'grumble', def:'to complain in a quiet, bad-tempered way'},
+    {word:'silent', def:'without any sound'},
+    {word:'steady', def:'firmly fixed, supported, or balanced'},
+    {word:'encounter', def:'to meet unexpectedly'},
+    {word:'contain', def:'to hold or include'},
+    {word:'liberate', def:'to set free'},
+    {word:'imitate', def:'to copy the way someone behaves or speaks'},
+    {word:'bold', def:'showing the ability to take risks; confident'},
+    {word:'expand', def:'to increase in size or number'},
+    {word:'diminish', def:'to become or make smaller; reduce'},
+    {word:'soothe', def:'to make calm or less painful'},
+    {word:'prohibit', def:'to forbid by law or rule'},
+    {word:'admit', def:'to confess or agree that something is true'},
+    {word:'deny', def:'to say that something is not true'},
+    {word:'beneath', def:'in or to a lower position; under'},
+    {word:'scar', def:'a mark left after a cut or wound heals'},
+    {word:'precise', def:'exact and accurate'},
+    {word:'assist', def:'to help'},
+  ];
+
+  // Shuffle helper
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const sample = arr => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = arr => arr.sort(() => Math.random() - 0.5);
+
+  const ocean = document.getElementById('ocean');
+  const timerBar = document.getElementById('timer');
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('lives');
+  const promptEl = document.getElementById('definition');
+  const startOverlay = document.getElementById('start');
+  const gameoverOverlay = document.getElementById('gameover');
+  const finalScoreEl = document.getElementById('finalScore');
+  const bestScoreEl = document.getElementById('bestScore');
+  const summaryEl = document.getElementById('summary');
+
+  const fx = document.getElementById('fx');
+  const ctx = fx.getContext('2d');
+
+  let W=0,H=0; const resize=()=>{ W=ocean.clientWidth; H=ocean.clientHeight; fx.width=W; fx.height=H; };
+  new ResizeObserver(resize).observe(ocean);
+
+  // Game state
+  let state = {
+    playing:true, round:0, score:0, lives:10, streak:0,
+    timeLimit:12000, // ms per round
+    t0:0, correctWord:'', words:[], timerId:null, raf:null
+  };
+
+  // Confetti
+  let confetti=[]; function burst(x,y){
+    for(let i=0;i<60;i++){
+      confetti.push({x,y,dx:rand(-3,3),dy:rand(-5,-1),g:.12, s:rand(2,4), a:1, r:Math.random()*Math.PI});
+    }
+  }
+  function drawFx(){ ctx.clearRect(0,0,W,H); confetti.forEach(p=>{ p.x+=p.dx; p.y+=p.dy; p.dy+=p.g; p.a-=.01; ctx.save(); ctx.globalAlpha=Math.max(p.a,0); ctx.translate(p.x,p.y); ctx.rotate(p.r+=.1); ctx.fillStyle='white'; ctx.fillRect(-p.s,-p.s,p.s*2,p.s*2); ctx.restore(); }); confetti=confetti.filter(p=>p.a>0 && p.y<H+20); requestAnimationFrame(drawFx); }
+  drawFx();
+
+  // Round generator
+  function newRound(){
+    state.round++;
+    state.t0 = performance.now();
+    // Slightly faster each round, min 6s
+    state.timeLimit = Math.max(6000, 12000 - state.round*250);
+
+    const pack = shuffle([...BANK]).slice(0,8);
+    const correct = sample(pack);
+    state.correctWord = correct.word;
+    state.words = pack.map(x=>x.word);
+
+    promptEl.textContent = correct.def;
+
+    spawnBubbles(state.words, correct.word);
+
+    if(state.timerId) cancelAnimationFrame(state.timerId);
+    tick();
+  }
+
+  function tick(){
+    const elapsed = performance.now() - state.t0;
+    const remain = Math.max(0, 1 - (elapsed / state.timeLimit));
+    timerBar.style.width = (remain*100)+"%";
+
+    if(remain<=0){ // time up
+      loseLife('Time ran out!');
+      return;
+    }
+    state.timerId = requestAnimationFrame(tick);
+  }
+
+  function spawnBubbles(words, correct){
+    ocean.innerHTML = '';
+    const count = words.length;
+    for(let i=0;i<count;i++){
+      const w = words[i];
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      b.textContent = w;
+      const x = rand(12, 88); // vw
+      const yStart = rand(110, 140); // start below bottom
+      const speed = rand(.6, 1.2) * (1 + state.round*.02);
+      const drift = rand(-0.3,0.3);
+      b.style.left = x+'%'; b.style.top = yStart+'%';
+
+      let y = yStart; let dx = drift; let scale=rand(.9,1.2);
+      const anim = ()=>{
+        if(!state.playing) return; // pause when not playing
+        y -= speed * 0.35; // float up
+        b.style.top = y+'%'; b.style.transform = `translate(-50%, -50%) scale(${scale})`;
+        b.style.left = (parseFloat(b.style.left) + dx)+'%';
+        if(y < -10){ // missed bubble: if it was correct, penalize
+          if(w === correct){ loseLife('Missed the correct word!'); }
+          b.remove();
+          return;
+        }
+        b._raf = requestAnimationFrame(anim);
+      };
+      b._raf = requestAnimationFrame(anim);
+
+      b.addEventListener('click', ()=>{
+        if(!state.playing) return;
+        if(w === correct){
+          b.classList.add('correct','pop');
+          addScore(10 + Math.floor(state.streak/5)*5);
+          state.streak++;
+          burst(b.getBoundingClientRect().left + b.offsetWidth/2, b.getBoundingClientRect().top + b.offsetHeight/2);
+          setTimeout(()=>{ next(); }, 220);
+        } else {
+          b.classList.add('wrong','pop');
+          state.streak = 0;
+          loseLife('Wrong word selected.');
+        }
+      });
+
+      ocean.appendChild(b);
+    }
+  }
+
+  function addScore(n){ state.score += n; scoreEl.textContent = state.score; }
+
+  function loseLife(reason){
+    cancelAnimationFrame(state.timerId);
+    Array.from(document.querySelectorAll('.bubble')).forEach(el=>{ cancelAnimationFrame(el._raf); el.remove(); });
+    state.lives -= 1; livesEl.textContent = state.lives;
+    // brief feedback
+    promptEl.textContent = reason + ' Find the next one!';
+    if(state.lives <= 0){ end(); } else { setTimeout(()=> next(), 450); }
+  }
+
+  function next(){ if(!state.playing) return; newRound(); }
+
+  function start(){
+    state = { playing:true, round:0, score:0, lives:3, streak:0, timeLimit:12000, t0:0, correctWord:'', words:[], timerId:null, raf:null };
+    startOverlay.style.display = 'none';
+    gameoverOverlay.style.display = 'none';
+    scoreEl.textContent = '0'; livesEl.textContent = '3'; timerBar.style.width='100%';
+    newRound();
+  }
+
+  function end(){
+    state.playing = false;
+    finalScoreEl.textContent = state.score;
+    const best = Math.max(state.score, Number(localStorage.getItem('vocab_best')||0));
+    localStorage.setItem('vocab_best', best);
+    bestScoreEl.textContent = best;
+    summaryEl.textContent = `Rounds cleared: ${Math.max(0,state.round-1)} · Longest streak: ${state.streak}`;
+    gameoverOverlay.style.display = 'grid';
+  }
+
+  // Buttons
+  document.getElementById('play').addEventListener('click', start);
+  document.getElementById('again').addEventListener('click', start);
+  document.getElementById('how').addEventListener('click', ()=>{
+    alert('How to Play:\n\n• Read the definition at the top.\n• Tap/click the bubble that matches the definition.\n• Be quick! If the correct bubble floats away or time runs out, you lose a life.\n• Keep a streak to earn bonus points. Good luck!');
+  });
+</script>
+</body>
+</html>

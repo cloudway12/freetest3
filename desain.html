@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Simulasi Foto & Desain</title>
+<style>
+/* ===== GLOBAL ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#f4f7fa;color:#333;}
+a{text-decoration:none;color:inherit;}
+section{padding:60px 20px;}
+/* ===== NAVBAR ===== */
+nav{position:sticky;top:0;background:linear-gradient(90deg,#0a74da,#4dabf7);display:flex;justify-content:space-between;align-items:center;padding:15px 30px;box-shadow:0 4px 8px rgba(0,0,0,0.2);color:white;z-index:100;}
+nav .logo{font-size:22px;font-weight:bold;}
+nav ul{display:flex;list-style:none;}
+nav ul li{margin-left:20px;}
+nav ul li a{color:white;font-weight:bold;transition:0.3s;}
+nav ul li a:hover{color:#ffe066;}
+.menu-toggle{display:none;cursor:pointer;font-size:24px;color:white;}
+/* ===== HERO ===== */
+#home{background:linear-gradient(135deg,#4dabf7,#0a74da);color:white;text-align:center;padding:120px 20px;position:relative;}
+#home h2{font-size:40px;animation:fadeInDown 1s ease;}
+#home p{max-width:700px;margin:20px auto;font-size:20px;animation:fadeInUp 1s ease;}
+@keyframes fadeInDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+/* ===== SECTIONS ===== */
+.section-title{font-size:28px;margin-bottom:20px;text-align:center;}
+/* ===== CANVAS & PANELS ===== */
+.canvas-wrapper{display:flex;justify-content:center;align-items:flex-start;gap:20px;flex-wrap:wrap;}
+.canvas-panel{background:white;padding:10px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+canvas{border:2px solid #0a74da;border-radius:12px;background:white;}
+.tools-panel{width:300px;background:#1c1c1c;padding:10px;border-radius:12px;color:white;flex-shrink:0;}
+.tools-panel h3{text-align:center;margin-bottom:10px;}
+.tools-panel label{display:block;margin-top:10px;font-weight:bold;}
+.tools-panel input, .tools-panel select, .tools-panel button{width:100%;margin:5px 0;padding:5px;border-radius:6px;border:none;}
+.tools-panel button{background:#0a74da;color:white;cursor:pointer;transition:0.3s;}
+.tools-panel button:hover{background:#084a9e;}
+.layer-panel{background:#2a2a2a;color:white;padding:8px;border-radius:8px;margin-top:10px;max-height:150px;overflow-y:auto;}
+.layer-item{background:#3a3a3a;padding:6px;margin-bottom:4px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.layer-item.active{background:#0a74da;}
+.layer-item input[type="checkbox"]{margin-left:5px;}
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){.canvas-wrapper{flex-direction:column;align-items:center;}.tools-panel{width:90%;}}
+@media(max-width:768px){nav ul{flex-direction:column;background:#0a74da;position:absolute;top:65px;right:0;width:200px;display:none;}nav ul.active{display:flex;}nav ul li{margin:10px 0;}.menu-toggle{display:block;}}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">MITA INSTITUTE</div>
+  <div class="menu-toggle">&#9776;</div>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#simulasiFoto">Simulasi Foto</a></li>
+    <li><a href="#simulasiDesain">Simulasi Desain</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <h2>Selamat Datang di Website Mita Institute</h2>
+  <p>kami menyediakan pelatihan online di bidang desain dan editing foto</p>
+</section>
+
+<!-- SIMULASI FOTO -->
+<section id="simulasiFoto">
+  <h2 class="section-title">Simulasi Foto</h2>
+  <div class="canvas-wrapper">
+    <div class="canvas-panel">
+      <canvas id="canvasFoto" width="800" height="500"></canvas>
+      <div class="tools-panel">
+        <h3>Tools Foto</h3>
+        <label>Brightness</label><input type="range" id="fotoBrightness" min="-100" max="100" value="0">
+        <label>Contrast</label><input type="range" id="fotoContrast" min="-100" max="100" value="0">
+        <label>Saturation</label><input type="range" id="fotoSaturation" min="-100" max="100" value="0">
+        <label>Hue</label><input type="range" id="fotoHue" min="0" max="360" value="0">
+        <label>Blur</label><input type="range" id="fotoBlur" min="0" max="10" value="0">
+        <label>Filters</label>
+        <select id="fotoFilter">
+          <option value="none">None</option>
+          <option value="grayscale">Grayscale</option>
+          <option value="sepia">Sepia</option>
+          <option value="invert">Invert</option>
+        </select>
+        <button id="fotoReset">Reset Foto</button>
+        <button id="fotoDownload">Download Foto</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULASI DESAIN -->
+<section id="simulasiDesain">
+  <h2 class="section-title">Simulasi Desain</h2>
+  <div class="canvas-wrapper">
+    <div class="canvas-panel">
+      <canvas id="canvasDesain" width="800" height="500"></canvas>
+      <div class="tools-panel">
+        <h3>Tools Desain</h3>
+        <label>Tool</label>
+        <select id="desainTool">
+          <option value="brush">Brush</option>
+          <option value="eraser">Eraser</option>
+          <option value="text">Text</option>
+          <option value="rect">Rectangle</option>
+          <option value="circle">Circle</option>
+          <option value="line">Line</option>
+        </select>
+        <label>Color</label><input type="color" id="desainColor" value="#ff0000">
+        <label>Size / Font</label><input type="number" id="desainSize" min="1" max="100" value="10">
+        <label>Text</label><input type="text" id="desainText" placeholder="Masukkan teks">
+        <button id="desainAddText">Add Text</button>
+        <div class="layer-panel" id="desainLayers"></div>
+        <button id="desainUndo">Undo</button>
+        <button id="desainRedo">Redo</button>
+        <button id="desainReset">Reset</button>
+        <button id="desainDownload">Download Desain</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== NAVBAR MOBILE =====
+const menuToggle=document.querySelector('.menu-toggle');
+const navUl=document.querySelector('nav ul');
+menuToggle.addEventListener('click',()=>{navUl.classList.toggle('active');});
+
+// ===== SIMULASI FOTO =====
+const canvasFoto=document.getElementById('canvasFoto');
+const ctxFoto=canvasFoto.getContext('2d');
+let fotoImg=new Image();
+fotoImg.crossOrigin="anonymous";
+fotoImg.src='https://picsum.photos/800/500?random=10';
+let originalImageData;
+
+fotoImg.onload=function(){
+  ctxFoto.drawImage(fotoImg,0,0,canvasFoto.width,canvasFoto.height);
+  originalImageData=ctxFoto.getImageData(0,0,canvasFoto.width,canvasFoto.height);
+}
+
+// Fungsi ubah pixel
+function applyFotoFilters(){
+  const brightness=parseInt(document.getElementById('fotoBrightness').value);
+  const contrast=parseInt(document.getElementById('fotoContrast').value);
+  const saturation=parseInt(document.getElementById('fotoSaturation').value);
+  const hue=parseInt(document.getElementById('fotoHue').value);
+  const filter=document.getElementById('fotoFilter').value;
+
+  let imageData=new ImageData(new Uint8ClampedArray(originalImageData.data),originalImageData.width,originalImageData.height);
+
+  for(let i=0;i<imageData.data.length;i+=4){
+    let r=imageData.data[i], g=imageData.data[i+1], b=imageData.data[i+2];
+
+    // Brightness
+    r+=brightness; g+=brightness; b+=brightness;
+
+    // Contrast
+    let factor=(259*(contrast+255))/(255*(259-contrast));
+    r=factor*(r-128)+128; g=factor*(g-128)+128; b=factor*(b-128)+128;
+
+    // Saturation
+    let gray=0.299*r+0.587*g+0.114*b;
+    r=gray + (r-gray)*(1+saturation/100);
+    g=gray + (g-gray)*(1+saturation/100);
+    b=gray + (b-gray)*(1+saturation/100);
+
+    // Clamp 0-255
+    imageData.data[i]=Math.max(0,Math.min(255,r));
+    imageData.data[i+1]=Math.max(0,Math.min(255,g));
+    imageData.data[i+2]=Math.max(0,Math.min(255,b));
+
+    // Filter
+    if(filter==='grayscale'){let avg=(r+g+b)/3; imageData.data[i]=imageData.data[i+1]=imageData.data[i+2]=avg;}
+    if(filter==='sepia'){let tr=0.393*r+0.769*g+0.189*b; let tg=0.349*r+0.686*g+0.168*b; let tb=0.272*r+0.534*g+0.131*b; imageData.data[i]=Math.min(255,tr); imageData.data[i+1]=Math.min(255,tg); imageData.data[i+2]=Math.min(255,tb);}
+    if(filter==='invert'){imageData.data[i]=255-r; imageData.data[i+1]=255-g; imageData.data[i+2]=255-b;}
+  }
+
+  ctxFoto.putImageData(imageData,0,0);
+}
+
+// Event slider
+document.querySelectorAll('#fotoBrightness,#fotoContrast,#fotoSaturation,#fotoHue,#fotoFilter').forEach(el=>el.addEventListener('input',applyFotoFilters));
+document.getElementById('fotoReset').addEventListener('click',()=>{ctxFoto.putImageData(originalImageData,0,0);document.getElementById('fotoBrightness').value=0;document.getElementById('fotoContrast').value=0;document.getElementById('fotoSaturation').value=0;document.getElementById('fotoHue').value=0;document.getElementById('fotoFilter').value='none';});
+document.getElementById('fotoDownload').addEventListener('click',()=>{const link=document.createElement('a'); link.download='foto_edit.png'; link.href=canvasFoto.toDataURL(); link.click();});
+
+// ===== SIMULASI DESAIN =====
+const canvasDesain=document.getElementById('canvasDesain');
+const ctxDesain=canvasDesain.getContext('2d');
+let layersDesain=[], undoDesain=[], redoDesain=[], currentTool='brush', drawing=false, currentLayerId=null;
+
+// ===== LAYER PANEL REFRESH =====
+function refreshLayerPanel(){
+  const panel=document.getElementById('desainLayers');
+  panel.innerHTML='';
+  layersDesain.slice().reverse().forEach(l=>{
+    const div=document.createElement('div'); div.className='layer-item'+(l.id===currentLayerId?' active':'');
+    div.innerHTML=`<span>${l.type}</span><input type="checkbox" ${l.visible?'checked':''}>`;
+    div.querySelector('input').addEventListener('change',e=>{l.visible=e.target.checked; redrawDesain();});
+    div.addEventListener('click',()=>{currentLayerId=l.id; refreshLayerPanel();});
+    panel.appendChild(div);
+  });
+}
+
+// ===== REDRAW DESAIN =====
+function redrawDesain(){
+  ctxDesain.clearRect(0,0,canvasDesain.width,canvasDesain.height);
+  layersDesain.forEach(l=>{
+    if(!l.visible) return;
+    const d=l.data; ctxDesain.save();
+    if(l.type==='brush'||l.type==='eraser'){
+      ctxDesain.strokeStyle=d.color; ctxDesain.lineWidth=d.size; ctxDesain.lineCap='round';
+      ctxDesain.beginPath(); ctxDesain.moveTo(d.path[0].x,d.path[0].y);
+      for(let i=1;i<d.path.length;i++){ctxDesain.lineTo(d.path[i].x,d.path[i].y);}
+      ctxDesain.stroke();
+    }
+    if(l.type==='text'){ctxDesain.fillStyle=d.color; ctxDesain.font=`${d.fontSize}px Arial`; ctxDesain.fillText(d.text,d.x,d.y);}
+    if(l.type==='rect'){ctxDesain.fillStyle=d.color; ctxDesain.fillRect(d.x,d.y,d.w,d.h);}
+    if(l.type==='circle'){ctxDesain.fillStyle=d.color; ctxDesain.beginPath(); ctxDesain.arc(d.x,d.y,d.r,0,2*Math.PI); ctxDesain.fill();}
+    if(l.type==='line'){ctxDesain.strokeStyle=d.color; ctxDesain.lineWidth=d.lineWidth||5; ctxDesain.beginPath(); ctxDesain.moveTo(d.x1,d.y1); ctxDesain.lineTo(d.x2,d.y2); ctxDesain.stroke();}
+    ctxDesain.restore();
+  });
+}
+
+// ===== ADD LAYER =====
+function addLayer(type,data){
+  const layer={id:Date.now(),type:type,data:data,visible:true};
+  layersDesain.push(layer); undoDesain.push(JSON.parse(JSON.stringify(layersDesain))); redoDesain=[];
+  currentLayerId=layer.id; refreshLayerPanel(); redrawDesain();
+}
+
+// ===== TOOL SELECTION =====
+document.getElementById('desainTool').addEventListener('change',e=>{currentTool=e.target.value;});
+
+// ===== BRUSH DRAW =====
+canvasDesain.addEventListener('mousedown',e=>{
+  if(currentTool==='brush'||currentTool==='eraser'){drawing=true; const layer={path:[{x:e.offsetX,y:e.offsetY}],color:document.getElementById('desainColor').value,size:parseInt(document.getElementById('desainSize').value)}; addLayer(currentTool,layer);}
+});
+canvasDesain.addEventListener('mousemove',e=>{if(drawing){const layer=layersDesain[layersDesain.length-1]; layer.data.path.push({x:e.offsetX,y:e.offsetY}); redrawDesain();}});
+canvasDesain.addEventListener('mouseup',()=>{drawing=false;});
+canvasDesain.addEventListener('mouseleave',()=>{drawing=false;});
+
+// ===== TEXT =====
+document.getElementById('desainAddText').addEventListener('click',()=>{
+  const txt=document.getElementById('desainText').value;
+  if(txt.trim()==='') return;
+  const layer={text:txt,x:50,y:50,fontSize:parseInt(document.getElementById('desainSize').value),color:document.getElementById('desainColor').value};
+  addLayer('text',layer);
+  document.getElementById('desainText').value='';
+});
+
+// ===== SHAPES =====
+canvasDesain.addEventListener('click',e=>{
+  const tool=currentTool;
+  if(tool==='rect'){addLayer('rect',{x:e.offsetX,y:e.offsetY,w:100,h:60,color:document.getElementById('desainColor').value});}
+  else if(tool==='circle'){addLayer('circle',{x:e.offsetX,y:e.offsetY,r:30,color:document.getElementById('desainColor').value});}
+  else if(tool==='line'){addLayer('line',{x1:e.offsetX,y1:e.offsetY,x2:e.offsetX+100,y2:e.offsetY,color:document.getElementById('desainColor').value,lineWidth:parseInt(document.getElementById('desainSize').value)});}
+});
+
+// ===== UNDO / REDO / RESET / DOWNLOAD =====
+document.getElementById('desainUndo').addEventListener('click',()=>{if(undoDesain.length>1){redoDesain.push(undoDesain.pop()); layersDesain=JSON.parse(JSON.stringify(undoDesain[undoDesain.length-1])); redrawDesain(); refreshLayerPanel();}});
+document.getElementById('desainRedo').addEventListener('click',()=>{if(redoDesain.length>0){const r=redoDesain.pop(); layersDesain=JSON.parse(JSON.stringify(r)); undoDesain.push(JSON.parse(JSON.stringify(layersDesain))); redrawDesain(); refreshLayerPanel();}});
+document.getElementById('desainReset').addEventListener('click',()=>{layersDesain=[]; undoDesain=[JSON.parse(JSON.stringify(layersDesain))]; redoDesain=[]; redrawDesain(); refreshLayerPanel();});
+document.getElementById('desainDownload').addEventListener('click',()=>{const link=document.createElement('a'); link.download='desain.png'; link.href=canvasDesain.toDataURL(); link.click();});
+</script>
+
+</body>
+</html>

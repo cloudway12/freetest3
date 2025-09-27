@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fun English Vocabulary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    body {
+      background: #f5f7fa;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Navbar */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    nav h1 {
+      font-weight: 700;
+      color: #2c3e50;
+    }
+    nav ul {
+      display: flex;
+      list-style: none;
+    }
+    nav ul li {
+      margin-left: 20px;
+    }
+    nav ul li a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    nav ul li a:hover {
+      color: #2980b9;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem;
+      background: linear-gradient(135deg, #74b9ff, #a29bfe);
+      color: white;
+    }
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      font-size: 1.2rem;
+    }
+
+    /* Vocabulary Cards */
+    .h1{  
+       font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .vocab-section {
+      padding: 3rem 2rem;
+      max-width: 1200px;
+      margin: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: #2c3e50;
+    }
+    .card p {
+      color: #666;
+    }
+    .more-card {
+      background: linear-gradient(135deg, #6c5ce7, #0984e3);
+      color: white;
+      font-weight: 600;
+    }
+
+    /* More Vocabulary */
+    .more-vocab {
+      padding: 3rem 2rem;
+      background: #ecf0f1;
+    }
+    .more-vocab h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #2c3e50;
+    }
+    .more-list {
+      max-width: 800px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .more-item {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: white;
+      margin-top: 2rem;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <h1>English Vocab</h1>
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="#vocab">Vocabulary</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h2>Learn English Vocabulary Easily</h2>
+    <p>Build your vocabulary with fun and interactive cards</p>
+  </section>
+
+  <!-- Vocabulary Cards -->
+  <section class="vocab-section" id="vocab">
+    <div class="grid">
+      <div class="card"><h3>Apple</h3><p>Apel</p></div>
+      <div class="card"><h3>Book</h3><p>Buku</p></div>
+      <div class="card"><h3>Chair</h3><p>Kursi</p></div>
+      <div class="card"><h3>Dog</h3><p>Anjing</p></div>
+      <div class="card"><h3>Table</h3><p>Meja</p></div>
+      <div class="card"><h3>School</h3><p>Sekolah</p></div>
+      <div class="card"><h3>Water</h3><p>Air</p></div>
+      <div class="card"><h3>Sun</h3><p>Matahari</p></div>
+      <div class="card"><h3>Computer</h3><p>Komputer</p></div>
+      <!-- Card ke-10 -->
+
+      <!-- Card ke-10 (lihat semua vocab) -->
+<a href="vocab.html" class="card see-more">
+  <h3>See More Vocabulary</h3>
+  <p>Click to view the full list of 150+ words</p>
+</a>
+
+  </section>
+
+
+  <!-- About -->
+  <section class="vocab-section" id="about">
+    <h2 style="text-align:center; margin-bottom:1rem;">About This Website</h2>
+    <p style="max-width:800px; margin:auto; text-align:center;">
+      This website is designed to help learners improve their English vocabulary through a simple and modern interface. Explore the main words above and discover even more in the extended vocabulary section.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Fun English Vocabulary. All Rights Reserved.</p>
+  </footer>
+
+</body>
+</html>
